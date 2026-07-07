@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아세아 영문 직급 조회</title>
+<style>
+:root{
+  --navy:#12325c; --navy-deep:#0b2140; --sky:#eef3fa; --line:#d7dfeb;
+  --ink:#1c2733; --sub:#5b6b7d; --ok:#0f6e56; --ok-bg:#e1f5ee;
+  --no:#a32d2d; --no-bg:#fcebeb; --gold:#b98a2e;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  background:var(--sky); color:var(--ink); line-height:1.6; -webkit-font-smoothing:antialiased;}
+.wrap{max-width:520px; margin:0 auto; padding:20px 16px 48px;}
+header{padding:18px 4px 14px;}
+header .school{font-size:12px; letter-spacing:.14em; color:var(--sub); text-transform:uppercase;}
+header h1{font-size:21px; font-weight:700; color:var(--navy); margin-top:2px;}
+header p{font-size:13px; color:var(--sub);}
+.tabs{display:flex; gap:6px; margin:14px 0 16px;}
+.tabs button{flex:1; padding:11px 0; border:1px solid var(--line); background:#fff;
+  border-radius:10px; font-size:14px; font-weight:600; color:var(--sub); cursor:pointer;}
+.tabs button.on{background:var(--navy); border-color:var(--navy); color:#fff;}
+.panel{display:none;}
+.panel.on{display:block;}
+.card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 16px; margin-bottom:14px;}
+.step{font-size:12px; font-weight:700; color:var(--navy); letter-spacing:.06em; margin:14px 0 6px;}
+.step:first-child{margin-top:0;}
+.seg{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
+.seg button{padding:10px 0; border:1px solid var(--line); background:#fff; border-radius:9px;
+  font-size:13px; color:var(--sub); cursor:pointer;}
+.seg button.on{background:var(--sky); border:2px solid var(--navy); color:var(--navy); font-weight:700; padding:9px 0;}
+select,input[type=text]{width:100%; padding:11px 12px; border:1px solid var(--line);
+  border-radius:9px; font-size:15px; font-family:inherit; background:#fff; color:var(--ink);}
+select:focus,input:focus{outline:2px solid var(--navy); outline-offset:1px;}
+.chk{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--sub); margin-top:10px;}
+.chk input{width:16px; height:16px;}
+.result{border-top:3px solid var(--navy); background:#fff; border-radius:0 0 14px 14px;
+  border-left:1px solid var(--line); border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+  padding:18px 16px; margin-top:-14px;}
+.result .lbl{font-size:11px; letter-spacing:.14em; color:var(--sub); text-transform:uppercase;}
+.result .en{font-size:20px; font-weight:700; color:var(--navy); margin:4px 0 2px; word-break:keep-all;}
+.result .en2{font-size:15px; font-weight:600; color:var(--gold);}
+.result .ko{font-size:13px; color:var(--sub); margin-top:4px;}
+.btnrow{display:flex; gap:8px; margin-top:14px;}
+.btnrow button{flex:1; padding:10px 0; border:1px solid var(--navy); background:#fff;
+  color:var(--navy); border-radius:9px; font-size:13px; font-weight:600; cursor:pointer;}
+.btnrow button:active{background:var(--sky);}
+.modes{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px;}
+.modes button{padding:11px 0; border:1px solid var(--line); background:#fff; border-radius:9px;
+  font-size:13px; color:var(--sub); cursor:pointer;}
+.modes button.on{background:var(--sky); border:2px solid var(--navy); color:var(--navy); font-weight:700; padding:10px 0;}
+.q{font-size:15px; margin:4px 0 10px;}
+.q b{color:var(--navy);}
+.grade{padding:13px 14px; border-radius:10px; font-size:14px; margin-top:12px; display:none;}
+.grade.ok{display:block; background:var(--ok-bg); color:var(--ok); font-weight:600;}
+.grade.no{display:block; background:var(--no-bg); color:var(--no); font-weight:600;}
+.grade .std{display:block; font-weight:400; color:var(--ink); margin-top:6px; font-size:13px;}
+.ai{margin-top:10px; padding:13px 14px; border:1px dashed var(--line); border-radius:10px;
+  font-size:13.5px; color:var(--ink); background:#fbfcfe; display:none; white-space:pre-wrap;}
+.ai .tag{display:inline-block; font-size:11px; font-weight:700; color:var(--navy);
+  letter-spacing:.1em; margin-bottom:4px;}
+.score{font-size:12.5px; color:var(--sub); text-align:right; margin-top:10px;}
+.submit{width:100%; margin-top:12px; padding:12px 0; border:none; background:var(--navy);
+  color:#fff; border-radius:9px; font-size:15px; font-weight:700; cursor:pointer;}
+.submit:active{background:var(--navy-deep);}
+footer{font-size:11.5px; color:var(--sub); text-align:center; margin-top:24px;}
+.hide{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="school">ASEA Aviation Technical College</div>
+  <h1>영문 직급 조회</h1>
+  <p>소속과 직급을 선택하면 표준 영문 직함을 확인할 수 있습니다.</p>
+</header>
+
+<div class="tabs">
+  <button id="tabL" class="on" onclick="tab('L')">직급 조회</button>
+  <button id="tabQ" onclick="tab('Q')">셀프 테스트</button>
+</div>
+
+<!-- ===== 조회 패널 ===== -->
+<div id="panL" class="panel on">
+  <div class="card">
+    <div class="step">1단계 · 직군</div>
+    <div class="seg" id="Lgroup"></div>
+    <div class="step">2단계 · 소속</div>
+    <select id="Lorg"></select>
+    <div id="LrankWrap">
+      <div class="step">3단계 · 직급</div>
+      <select id="Lrank"></select>
+    </div>
+    <label class="chk hide" id="LheadWrap"><input type="checkbox" id="Lhead" onchange="renderL()"> 팀장 보직 겸임</label>
+  </div>
+  <div class="result">
+    <div class="lbl">English title</div>
+    <div class="en" id="Len">-</div>
+    <div class="en2" id="Len2"></div>
+    <div class="ko" id="Lko"></div>
+    <div class="btnrow">
+      <button onclick="copyText(document.getElementById('Len').textContent + (document.getElementById('Len2').textContent ? ' / ' + document.getElementById('Len2').textContent : ''), this)">영문 복사</button>
+      <button onclick="copyText(document.getElementById('Lko').textContent + ' | ' + document.getElementById('Len').textContent, this)">국문·영문 병기 복사</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 테스트 패널 ===== -->
+<div id="panQ" class="panel">
+  <div class="card">
+    <div class="modes">
+      <button id="mSelf" class="on" onclick="mode('self')">내 직함 테스트</button>
+      <button id="mRand" onclick="mode('rand')">랜덤 퀴즈</button>
+    </div>
+
+    <div id="selfBox">
+      <div class="step">내 직군</div>
+      <div class="seg" id="Qgroup"></div>
+      <div class="step">내 소속</div>
+      <select id="Qorg"></select>
+      <div id="QrankWrap">
+        <div class="step">내 직급</div>
+        <select id="Qrank"></select>
+      </div>
+    </div>
+
+    <div id="randBox" class="hide">
+      <div class="q">다음 직함의 영문 표기는 무엇일까요?<br><b id="qKo">-</b></div>
+    </div>
+
+    <div class="step">영문 직함을 직접 입력해 보세요</div>
+    <input type="text" id="ans" maxlength="100" placeholder="예: Senior Manager, Office of Planning" autocomplete="off">
+    <button class="submit" id="gradeBtn" onclick="grade()">채점하기</button>
+
+    <div class="grade" id="gradeBox"></div>
+    <div class="ai" id="aiBox"></div>
+    <div class="score" id="scoreBox">0문제 도전 · 정답 0</div>
+  </div>
+</div>
+
+<footer>기준: 아세아항공직업전문학교 영문 직급 표준(추천안 2) · 문의: 기획처</footer>
+</div>
+
+<script>
+/* ============================================================
+   AI 해설 엔드포인트 설정
+   - 빈 문자열("")이면 내장 기본 해설로 동작 (GitHub Pages 단독)
+   - Cloudflare Worker 배포 후 해당 URL 입력 시 AI 해설 활성화
+     예: var API_ENDPOINT="https://asea-title-api.계정명.workers.dev/api/explain";
+   ============================================================ */
+var API_ENDPOINT = "";
+
+/* ---------- 표준 데이터 (추천안 2) ----------
+   ※ 최종 권장안 전환 시 ADMIN_RANKS만 아래로 교체:
+   [["사원","Administrative Staff"],["주임","Staff"],["대리","Senior Staff"],
+    ["과장","Assistant Manager"],["차장","Manager"],["부장","Senior Manager"],["처장","Director"]] */
+var ADMIN_RANKS=[["사원","Staff"],["주임","Senior Staff"],["대리","Assistant Manager"],
+  ["과장","Manager"],["차장","Senior Manager"],["부장","Deputy Head"],["처장","Director"]];
+var OFFICES={"기획처":"Office of Planning","교육처":"Office of Education Affairs",
+  "행정관리처":"Office of Administration","입학처":"Office of Admissions"};
+var TEAMS={"교육운영팀":"Education Operations Team","직업훈련팀":"Vocational Training Team",
+  "교무팀":"Academic Affairs Team","행정팀":"Administration Team"};
+var DEPTS={"항공정비계열":"Department of Aviation Maintenance","스마트안전진단계열":"Department of Smart Safety Inspection",
+  "항공관광계열":"Department of Aviation Tourism","항공보안계열":"Department of Aviation Security",
+  "국방경찰계열":"Department of Defense and Police"};
+var PROF_RANKS=[["외래교수(시간강사)","Adjunct Professor"],["전임교수","Assistant Professor"],
+  ["주임교수","Senior Professor"],["학부장","Dean"]];
+var CENTERS={"아세아무인항공교육원":"ASEA Drone Training Center","아세아평생교육원":"ASEA Lifelong Education Center",
+  "온라인평생교육원":"Online Lifelong Education Center","아세아기중교육원":"ASEA Crane Training Center",
+  "아세아비행교육원":"ASEA Flight Training Center"};
+var CENTER_RANKS=[["교관","Instructor"],["주임교관","Chief Instructor"],["교육원장","Director"]];
+var EXEC=[["학장","President"],["경영총괄이사","Chief Executive Officer (CEO)"],["이사장","Chairman of the Board"]];
+var GROUPS=["행정직","교수직","교육원","보직·법인"];
+
+function keys(o){var a=[],k;for(k in o)a.push(k);return a;}
+function fill(sel,arr){sel.innerHTML="";for(var i=0;i<arr.length;i++){var o=document.createElement("option");o.value=arr[i];o.textContent=arr[i];sel.appendChild(o);}}
+
+/* ---------- 직함 생성 ---------- */
+function buildTitle(group,org,rank,headDuty){
+  var r=[null,null,""], i;
+  if(group==="행정직"){
+    var rEn="";for(i=0;i<ADMIN_RANKS.length;i++)if(ADMIN_RANKS[i][0]===rank)rEn=ADMIN_RANKS[i][1];
+    var oEn=OFFICES[org]||TEAMS[org];
+    r[0]=rEn+", "+oEn;
+    if(headDuty&&TEAMS[org])r[1]="Head of "+TEAMS[org];
+    r[2]=org+" "+rank+(headDuty&&TEAMS[org]?" (팀장)":"");
+  }else if(group==="교수직"){
+    var pEn="";for(i=0;i<PROF_RANKS.length;i++)if(PROF_RANKS[i][0]===rank)pEn=PROF_RANKS[i][1];
+    if(pEn==="Dean")r[0]="Dean of "+DEPTS[org].replace("Department of ","");
+    else r[0]=pEn+", "+DEPTS[org];
+    r[2]=org+" "+rank;
+  }else if(group==="교육원"){
+    var cEn="";for(i=0;i<CENTER_RANKS.length;i++)if(CENTER_RANKS[i][0]===rank)cEn=CENTER_RANKS[i][1];
+    r[0]=cEn+", "+CENTERS[org];
+    r[2]=org+" "+rank;
+  }else{
+    if(TEAMS[org.replace("장","")]){r[0]="Head of "+TEAMS[org.replace("장","")];}
+    else{for(i=0;i<EXEC.length;i++)if(EXEC[i][0]===org)r[0]=EXEC[i][1];}
+    r[2]=org;
+  }
+  return r;
+}
+
+/* ---------- 캐스케이드 공통 ---------- */
+function firstCol(pairs){var a=[],i;for(i=0;i<pairs.length;i++)a.push(pairs[i][0]);return a;}
+function orgListOf(group){
+  if(group==="행정직")return keys(OFFICES).concat(keys(TEAMS));
+  if(group==="교수직")return keys(DEPTS);
+  if(group==="교육원")return keys(CENTERS);
+  var boj=[],k;for(k in TEAMS)boj.push(k+"장");
+  return boj.concat(firstCol(EXEC));
+}
+function rankListOf(group){
+  if(group==="행정직")return firstCol(ADMIN_RANKS);
+  if(group==="교수직")return firstCol(PROF_RANKS);
+  if(group==="교육원")return firstCol(CENTER_RANKS);
+  return null;
+}
+function makeCascade(p,onChange){
+  var segEl=document.getElementById(p+"group");
+  segEl.innerHTML="";
+  for(var i=0;i<GROUPS.length;i++){
+    (function(g,idx){
+      var b=document.createElement("button");b.textContent=g;
+      if(idx===0)b.className="on";
+      b.onclick=function(){
+        var bs=segEl.getElementsByTagName("button");
+        for(var j=0;j<bs.length;j++)bs[j].className="";
+        b.className="on";
+        refresh(p,g,onChange);
+      };
+      segEl.appendChild(b);
+    })(GROUPS[i],i);
+  }
+  refresh(p,GROUPS[0],onChange);
+}
+function curGroup(p){
+  var bs=document.getElementById(p+"group").getElementsByTagName("button");
+  for(var i=0;i<bs.length;i++)if(bs[i].className==="on")return bs[i].textContent;
+  return GROUPS[0];
+}
+function refresh(p,g,onChange){
+  var org=document.getElementById(p+"org"),rank=document.getElementById(p+"rank");
+  fill(org,orgListOf(g));
+  var rl=rankListOf(g);
+  document.getElementById(p+"rankWrap").className=rl?"":"hide";
+  if(rl)fill(rank,rl);
+  org.onchange=onChange; if(rl)rank.onchange=onChange;
+  onChange();
+}
+
+/* ---------- 조회 패널 ---------- */
+function renderL(){
+  var g=curGroup("L"),org=document.getElementById("Lorg").value,
+      rank=document.getElementById("Lrank").value,
+      headWrap=document.getElementById("LheadWrap"),
+      head=document.getElementById("Lhead");
+  var isTeam=(g==="행정직")&&!!TEAMS[org];
+  headWrap.className="chk"+(isTeam?"":" hide");
+  if(!isTeam)head.checked=false;
+  var t=buildTitle(g,org,rank,head.checked);
+  document.getElementById("Len").textContent=t[0]||"-";
+  document.getElementById("Len2").textContent=t[1]||"";
+  document.getElementById("Lko").textContent=t[2]+" · ASEA Aviation Technical College";
+}
+function copyText(s,btn){
+  function done(){var o=btn.textContent;btn.textContent="복사됨";setTimeout(function(){btn.textContent=o;},1200);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(done);}
+  else{var t=document.createElement("textarea");t.value=s;document.body.appendChild(t);t.select();document.execCommand("copy");document.body.removeChild(t);done();}
+}
+
+/* ---------- 테스트 패널 ---------- */
+var QUIZ=[
+  ["학장","President"],
+  ["기획처 차장","Senior Manager, Office of Planning"],
+  ["교육운영팀장","Head of Education Operations Team"],
+  ["항공정비계열 학부장","Dean of Aviation Maintenance"],
+  ["아세아무인항공교육원 교육원장","Director, ASEA Drone Training Center"],
+  ["행정팀 부장","Deputy Head, Administration Team"],
+  ["주임교수","Senior Professor"],
+  ["이사장","Chairman of the Board"],
+  ["입학처 처장","Director, Office of Admissions"],
+  ["주임교관","Chief Instructor"],
+  ["교무팀 대리","Assistant Manager, Academic Affairs Team"],
+  ["경영총괄이사","Chief Executive Officer (CEO)"]
+];
+var FALLBACK={
+  "학장":"학장은 Dean이 아니라 President입니다. Dean은 특정 학부(단과)의 책임자를 뜻하고, 기관 전체를 대표하는 직위는 President로 표기하는 것이 국제 표준입니다.",
+  "학부장":"학부(계열) 책임자는 Dean을 사용하며, 'Dean of Aviation Maintenance'처럼 담당 분야를 붙여 표기합니다. President는 기관 전체 대표에게만 사용합니다.",
+  "부장":"본교 표준(추천안 2)에서 부장은 Deputy Head입니다. 다만 영미권에서는 Head가 보직(팀장)을 뜻하는 경우가 많아 Senior Manager 안도 검토된 바 있습니다.",
+  "팀장":"팀장은 직급이 아닌 보직이므로 Manager류가 아니라 'Head of ○○ Team' 형식으로 표기합니다.",
+  "이사장":"이사회의 장은 Chairman of the Board로 표기합니다. President(학장), CEO(경영총괄이사)와 역할이 구분됩니다.",
+  "교육원장":"교육원의 장은 Director를 사용하며 'Director, ASEA Drone Training Center'처럼 소속 교육원 영문명을 병기합니다."
+};
+var qMode="self",qCur=null,attempts=0,corrects=0;
+
+function mode(m){
+  qMode=m;
+  document.getElementById("mSelf").className=(m==="self")?"on":"";
+  document.getElementById("mRand").className=(m==="rand")?"on":"";
+  document.getElementById("selfBox").className=(m==="self")?"":"hide";
+  document.getElementById("randBox").className=(m==="rand")?"":"hide";
+  resetGrade();
+  if(m==="rand")nextRand();
+}
+function nextRand(){
+  qCur=QUIZ[Math.floor(Math.random()*QUIZ.length)];
+  document.getElementById("qKo").textContent=qCur[0];
+  document.getElementById("ans").value="";
+  document.getElementById("gradeBtn").textContent="채점하기";
+  resetGrade();
+}
+function resetGrade(){
+  document.getElementById("gradeBox").className="grade";
+  document.getElementById("aiBox").style.display="none";
+}
+function norm(s){
+  return String(s||"").toLowerCase().replace(/[.,()]/g," ").replace(/\bthe\b/g," ").replace(/\s+/g," ").trim();
+}
+function selfTarget(){
+  var g=curGroup("Q"),org=document.getElementById("Qorg").value,
+      rank=document.getElementById("Qrank")?document.getElementById("Qrank").value:"";
+  var t=buildTitle(g,org,rank,false);
+  return [t[2],t[0]];
+}
+function grade(){
+  var box=document.getElementById("gradeBox"),btn=document.getElementById("gradeBtn");
+  if(qMode==="rand"&&btn.textContent==="다음 문제"){nextRand();return;}
+  var target=(qMode==="self")?selfTarget():qCur;
+  var user=document.getElementById("ans").value;
+  if(!norm(user)){alert("영문 직함을 입력해 주세요.");return;}
+  var full=norm(target[1]),u=norm(user),titleOnly=norm(target[1].split(",")[0]);
+  var verdict;
+  attempts++;
+  if(u===full){verdict="정답";corrects++;
+    box.className="grade ok";
+    box.innerHTML="정답입니다.<span class=\"std\">표준 표기: "+target[1]+"</span>";
+  }else if(u===titleOnly&&titleOnly!==full){verdict="부분 정답(소속 누락)";corrects++;
+    box.className="grade ok";
+    box.innerHTML="직급 표기는 정답입니다. 공식 문서에는 소속까지 병기합니다.<span class=\"std\">표준 표기: "+target[1]+"</span>";
+  }else{verdict="오답";
+    box.className="grade no";
+    box.innerHTML="표준 표기와 다릅니다.<span class=\"std\">표준 표기: "+target[1]+"</span>";
+  }
+  document.getElementById("scoreBox").textContent=attempts+"문제 도전 · 정답 "+corrects;
+  if(qMode==="rand")btn.textContent="다음 문제";
+  explain(target[0],target[1],user,verdict);
+}
+function fallbackMsg(ko,std){
+  var k;
+  for(k in FALLBACK){if(ko.indexOf(k)>=0)return FALLBACK[k];}
+  return "표준 표기는 '"+std+"'입니다. 직급은 표준표의 영문 명칭을, 소속은 처(Office)·팀(Team)·계열(Department)·교육원(Center) 공식 영문명을 그대로 사용합니다.";
+}
+function explain(ko,std,user,verdict){
+  var ai=document.getElementById("aiBox");
+  ai.style.display="block";
+  if(!API_ENDPOINT){
+    ai.innerHTML="<span class=\"tag\">해설</span>";
+    ai.appendChild(document.createTextNode(fallbackMsg(ko,std)));
+    return;
+  }
+  ai.innerHTML="<span class=\"tag\">AI 해설</span>해설을 생성하고 있습니다...";
+  fetch(API_ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({ko:ko,standard:std,user:user,verdict:verdict})})
+  .then(function(r){if(!r.ok)throw 0;return r.json();})
+  .then(function(d){
+    if(!d.text)throw 0;
+    ai.innerHTML="<span class=\"tag\">AI 해설</span>";
+    ai.appendChild(document.createTextNode(d.text));
+  })
+  .catch(function(){
+    ai.innerHTML="<span class=\"tag\">해설</span>";
+    ai.appendChild(document.createTextNode(fallbackMsg(ko,std)));
+  });
+}
+
+/* ---------- 초기화 ---------- */
+function tab(t){
+  document.getElementById("tabL").className=(t==="L")?"on":"";
+  document.getElementById("tabQ").className=(t==="Q")?"on":"";
+  document.getElementById("panL").className=(t==="L")?"panel on":"panel";
+  document.getElementById("panQ").className=(t==="Q")?"panel on":"panel";
+}
+makeCascade("L",renderL);
+makeCascade("Q",function(){resetGrade();});
+renderL();
+</script>
+</body>
+</html>
